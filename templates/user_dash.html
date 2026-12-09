@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User DashBoard - Depressinet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_dash.css') }}?v={{ time }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="/" style="text-decoration: none;"><h1>Depressinet</h1></a>
+        </div>
+        <div class="nav-controls">
+            <div class="theme-switch-wrapper">
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                    <svg class="icon sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
+                        <circle cx="12" cy="12" r="5" stroke-width="2"/>
+                        <path stroke-width="2" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="icon moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
+                        <path stroke-width="2" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-user-info">
+            <div class="user-name">{{username}}</div>
+            <div class="user-email">User, Depressinet</div>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#check-depression-level"><i class="fas fa-clipboard-check"></i> Take Depression Test</a></li>
+            <li><a href="#last-analysis"><i class="fas fa-chart-line"></i> View Past Records</a></li>
+        </ul>
+        <div class="sidebar-logout">
+            <a href="/logout" style="text-decoration:none;">
+                <button class="logout-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-logout-2">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M10 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2" />
+                        <path d="M15 12h-12l3 -3" />
+                        <path d="M6 15l-3 -3" />
+                    </svg>
+                    Logout
+                </button>
+            </a>
+        </div>
+    </aside>
+    <div class="wave-container">
+        <div class="wave wave1"></div>
+        <div class="wave wave2"></div>
+        <div class="wave wave3"></div>
+        <div class="wave wave4"></div>
+        <div class="wave wave5"></div>
+    </div>
+
+    <!-- Sections -->
+    <div id="dashboard" class="section active">
+        <div class="section-content">
+            <h2>Dashboard</h2>
+            <div class="welcome-message">
+                <h3>Welcome, {{username}}!</h3>
+                <p>Here's your personal mental health overview. Track your progress, view your analysis history, and take proactive steps for your well-being.</p>
+            </div>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Tests Taken</h3>
+                    <p>{{total_tests}}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Last Test Date</h3>
+                    <p>{{last_test_date}}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Last Status</h3>
+                    <p class="status-moderate">{{last_status}}</p>
+                </div>
+            </div>
+            <div class="dashboard-summary">
+                <h3>Your Mental Health Journey</h3>
+
+                <div class="summary-container">
+                    <!-- Left side: assessments -->
+                    <div class="summary-grid">
+                        {% if recent_assessments %}
+                            {% for record in recent_assessments %}
+                                <div class="summary-item">
+                                    <h4>Assessment {{ loop.index + 1 }}</h4> {# loop.index is 1.., but these are 2nd/3rd records #}
+                                    <p><strong>Date:</strong> {{ record.date }}</p>
+                                    <p><strong>Status:</strong>
+                                        <span class="{{ 'status-high' if record.status == 'Depressed' else 'status-good' }}">
+                                            {{ record.status }}
+                                        </span>
+                                    </p>
+                                    {% if record.status == 'Depressed' %}
+                                        <p>Recommendation: Consider professional consultation.</p>
+                                    {% else %}
+                                        <p>Keep maintaining a positive lifestyle!</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="summary-item">
+                                <h4>No earlier assessments</h4>
+                                <p>You don't have previous assessments to show here. Take your first test!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Right side: image -->
+                    <div class="summary-image">
+                        <img src="{{ url_for('static', filename='images/9.png') }}" alt="Mental Health Journey">
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h4>Quick Actions</h4>
+                    <a href="#check-depression-level">
+                        <button class="btn-primary">Take New Assessment</button>
+                    </a>
+                    <a href="#last-analysis">
+                        <button class="btn-secondary">View Your History</button>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="check-depression-level" class="section">
+  <div class="section-content">
+    <h2>Check Depression Level</h2>
+    <form class="depression-form" id="depression-form">
+
+      <!-- Row 1: Gender + Age -->
+      <div class="form-group">
+        <div class="form-row">
+          <label for="gender">Select Gender (0=Male, 1=Female, 2=Others):</label>
+          <select name="Gender" id="gender" required>
+            <option value="">Select Gender</option>
+            <option value="0">Male</option>
+            <option value="1">Female</option>
+            <option value="2">Others</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="age">Enter Age:</label>
+          <input type="number" name="Age" id="age" placeholder="Enter your age (1–120)" min="1" max="120" required>
+        </div>
+      </div>
+
+      <!-- Row 2: Academic + Work Pressure -->
+      <div class="form-group">
+        <div class="form-row">
+          <label for="academic">Academic Pressure (0–10):</label>
+          <input type="number" name="Academic Pressure" id="academic" placeholder="0 = no pressure, 10 = extremely high" min="0" max="10" step="0.1" required>
+        </div>
+        <div class="form-row">
+          <label for="work_pressure">Work Pressure (0–10):</label>
+          <input type="number" name="Work Pressure" id="work_pressure" placeholder="0 = relaxed, 10 = very stressful" min="0" max="10" step="0.1" required>
+        </div>
+      </div>
+
+      <!-- Row 3: CGPA + Study Satisfaction -->
+      <div class="form-group">
+        <div class="form-row">
+          <label for="cgpa">Enter CGPA (0–10):</label>
+          <input type="number" name="CGPA" id="cgpa" placeholder="Enter your CGPA (0–10)" min="0" max="10" step="0.1" required>
+        </div>
+        <div class="form-row">
+          <label for="study_satisfaction">Study Satisfaction (0–10):</label>
+          <input type="number" name="Study Satisfaction" id="study_satisfaction" placeholder="0 = not satisfied, 10 = very satisfied" min="0" max="10" step="0.1" required>
+        </div>
+      </div>
+
+      <!-- Row 4: Job Satisfaction + Sleep Duration -->
+      <div class="form-group">
+        <div class="form-row">
+          <label for="job_satisfaction">Job Satisfaction (0–10):</label>
+          <input type="number" name="Job Satisfaction" id="job_satisfaction" placeholder="0 = very unhappy, 10 = very happy" min="0" max="10" step="0.1" required>
+        </div>
+        <div class="form-row">
+          <label for="sleep">Sleep Duration:</label>
+          <select name="Sleep Duration" id="sleep" required>
+            <option value="">Select sleep duration</option>
+            <option value="0">Less than 5 hours</option>
+            <option value="1">5–6 hours</option>
+            <option value="2">7–8 hours</option>
+            <option value="3">More than 8 hours</option>
+            <option value="4">Others</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 5: Dietary Habits + Suicidal Thoughts -->
+      <div class="form-group">
+        <div class="form-row">
+          <label for="habit">Dietary Habits (0=Healthy, 1=Moderate, 2=Unhealthy, 3=Other):</label>
+          <select name="Dietary Habits" id="habit" required>
+            <option value="">Select dietary habit</option>
+            <option value="0">Healthy</option>
+            <option value="1">Moderate</option>
+            <option value="2">Unhealthy</option>
+            <option value="3">Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="thought">Have you ever had suicidal thoughts? (0=Yes, 1=No):</label>
+          <select name="Have you ever had suicidal thoughts ?" id="thought" required>
+            <option value="">Select response</option>
+            <option value="0">Yes</option>
+            <option value="1">No</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 6: Work/Study Hours + Financial Stress -->
+      <div class="form-group">
+        <div class="form-row">
+          <label for="hours">Work/Study Hours:</label>
+          <input type="number" name="Work/Study Hours" id="hours" placeholder="Enter average hours (0–24)" min="0" max="24" step="0.5" required>
+        </div>
+        <div class="form-row">
+          <label for="stress">Financial Stress (0–10):</label>
+          <input type="number" name="Financial Stress" id="stress" placeholder="0 = no stress, 10 = extreme stress" min="0" max="10" step="0.1" required>
+        </div>
+      </div>
+
+      <!-- Row 7: Family History -->
+      <div class="form-group single">
+        <div class="form-row">
+          <label for="illness">Family History of Mental Illness (0=No, 1=Yes):</label>
+          <select name="Family History of Mental Illness" id="illness" required>
+            <option value="">Select one</option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="predict-btn">Predict</button>
+    </form>
+
+    <div class="result-modal" id="analysis-result" style="display:none;">
+      <div class="result-content" id="result-box">
+        <h3>Prediction Result</h3>
+        <p id="result-text"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+    <div id="last-analysis" class="section">
+        <div class="section-content">
+            <h2>Last Analysis</h2>
+            <div class="analysis-table-container">
+                <h3>Your Last Analysis Records</h3>
+                <table class="analysis-table" id="predictions-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Name</th>
+                            <th>Form Data</th>
+                            <th>Result</th>
+                            <th>Options</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated dynamically by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="popup-container"></div>
+    <script src="{{ url_for('static', filename='js/user_dash.js') }}"></script>
+</body>
+</html>

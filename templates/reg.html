@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration - Depressinet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reg.css') }}?v={{ time }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.5/dist/dotlottie-wc.js" type="module"></script>
+
+    {% if redirect_delay %}
+    <meta http-equiv="refresh" content="5;url={{ url_for('action') }}">
+    {% endif %}
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a href="/" style="text-decoration: none;"><h1>Depressinet</h1></a>
+    </div>
+    <div class="nav-controls">
+        <div class="theme-switch-wrapper">
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                <svg class="icon sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
+                    <circle cx="12" cy="12" r="5" stroke-width="2"/>
+                    <path stroke-width="2" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+                <svg class="icon moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
+                    <path stroke-width="2" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+                </svg>
+            </button>
+        </div>         
+    </div>
+  </nav>
+
+  <div class="wave-container">
+    <div class="wave wave1"></div>
+    <div class="wave wave2"></div>
+    <div class="wave wave3"></div>
+    <div class="wave wave4"></div>
+    <div class="wave wave5"></div>
+  </div>
+
+  <main class="login-container">
+    <div class="login-header">
+        <h1>Register to Depressinet</h1>
+        <p>To know and access more, Register Now !!</p>
+    </div>
+
+    <form id="user-form" class="login-form" method="post">
+        <h2>User Registration</h2>
+
+        <label>Username</label>
+        <input type="text" placeholder="Enter Your Name" name="username" required>
+
+        <label>Password</label>
+        <input type="password" id="password" name="password" placeholder="Your Password" required>
+
+        <!-- Password Constraints -->
+        <ul id="password-rules" style="margin-top:8px; font-size:13px; color:red;">
+            <li id="rule-length" class="invalid">❌ Minimum 8 characters</li>
+            <li id="rule-upper" class="invalid">❌ At least 1 uppercase letter</li>
+            <li id="rule-lower" class="invalid">❌ At least 1 lowercase letter</li>
+            <li id="rule-number" class="invalid">❌ At least 1 number</li>
+            <li id="rule-special" class="invalid">❌ At least 1 special character (@$!%*?&)</li>
+        </ul>
+
+        <label>Confirm Password</label>
+        <input type="password" id="confirm-password" placeholder="Confirm Your Password" required>
+
+        <small id="match-error" style="color:red; display:none;">
+            Password and Confirm Password do not match.
+        </small>
+
+        <button type="submit" class="login-btn">Register</button>
+        <p class="register-link">Have an account? <a href="{{ url_for('user_login') }}">Login</a></p>
+    </form>
+  </main>
+
+  <div id="popup-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="popup {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/reg.js') }}"></script>
+</body>
+</html>
